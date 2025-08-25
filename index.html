@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>BUG Tools by YanzXmodz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    .hidden { display: none; }
+    .box {
+      margin: 30px auto;
+      padding: 20px;
+      background: #222;
+      width: 350px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,255,150,0.4);
+    }
+    input, select, button {
+      padding: 10px;
+      margin: 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      background: #00ffaa;
+      color: #000;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 12px #00ffaa;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    .shake { animation: shake 0.4s; }
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+    .loading-overlay {
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.8);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 100;
+    }
+    .loading-overlay.hidden { display: none; }
+    .spinner {
+      border: 6px solid #333;
+      border-top: 6px solid #0f0;
+      border-radius: 50%;
+      width: 50px; height: 50px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg);} }
+    .progress { width: 80%; height: 10px; background: #333; margin: 8px auto; border-radius: 6px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0; background: #ff4d4d; transition: width 0.3s; }
+    .counter.red { color: #ff4d4d; }
+    .counter.green { color: #4dff88; }
+    .log { max-height: 150px; overflow-y: auto; text-align: left; margin-top: 10px; font-size: 13px; background: #111; padding: 10px; border-radius: 8px; }
+    /* Toast */
+    #toastContainer { position:fixed; bottom:20px; right:20px; z-index:200; }
+    .toast {
+      margin-top:5px; padding:10px 15px;
+      border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.3);
+      opacity:0; transition: opacity 0.5s;
+    }
+    /* Tema tambahan */
+    .theme-dark { background:#111; color:#fff; }
+    .theme-neon { background:#0f0f1a; color:#0ff; }
+    .theme-pink { background:#1a0f1a; color:#ff69b4; }
+    .theme-blue { background:#0f1a2e; color:#00cfff; }
+  </style>
+</head>
+<body class="theme-dark">
+  <h2>BUG Tools by YanzXmodz</h2>
+
+  <!-- LOGIN/REGISTER -->
+  <div class="box" id="authBox">
+    <h3>Login / Register</h3>
+    <input id="username" placeholder="Username"><br>
+    <input id="password" type="password" placeholder="Password"><br>
+    <button onclick="register()">Register</button>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- MENU -->
+  <div class="box hidden" id="menuBox">
+    <h3>Menu BUG</h3>
+    <button onclick="chooseBug('BUG FC')" title="BUG WA Forclose">BUG FC</button>
+    <button onclick="chooseBug('BUG DLY')" title="BUG WA Delay">BUG DLY</button>
+    <button onclick="chooseBug('BUG IOS')" title="BUG WA iOS">BUG IOS</button>
+    <button onclick="chooseBug('BUG Yz')" title="BUG paling gacor">BUG Yz</button><br><br>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <!-- INPUT NOMOR -->
+  <div class="box hidden" id="targetBox">
+    <h3 id="bugTitle"></h3>
+    <input id="targetNumber" placeholder="Masukkan nomor target diawali 628"><br>
+    <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+    <div id="counter" class="counter red">0 digit</div>
+    <button id="sendBtn" onclick="sendBug()">Kirim BUG</button>
+    <button onclick="goBack()">Kembali</button>
+  </div>
+
+  <!-- Statistik -->
+  <div class="box hidden" id="statsBox">
+    <h3>Statistik</h3>
+    <p>Total BUG: <span id="totalCount">0</span></p>
+    <ul style="list-style:none;padding:0;" id="bugStats"></ul>
+    <button onclick="resetLog()">Reset Riwayat</button>
+  </div>
+
+  <!-- Riwayat -->
+  <div class="box hidden" id="logBox">
+    <h3>Riwayat</h3>
+    <select id="filter" onchange="renderLog()">
+      <option value="all">Semua</option>
+      <option value="BUG FC">BUG FC</option>
+      <option value="BUG DLY">BUG DLY</option>
+      <option value="BUG IOS">BUG IOS</option>
+      <option value="BUG Yz">BUG Yz</option>
+    </select>
+    <div id="logList" class="log"></div>
+  </div>
+
+  <!-- Tema -->
+  <div class="box hidden" id="themeBox">
+    <h3>Tema</h3>
+    <select id="themeSelect" onchange="changeTheme(this.value)">
+      <option value="dark">Dark</option>
+      <option value="neon">Neon</option>
+      <option value="pink">Pink</option>
+      <option value="blue">Blue</option>
+    </select>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p>Mengirim BUG...</p>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastContainer"></div>
+
+  <audio id="bugSound" src="sound desh.mp3">audio.mpeg</audio>
+
+<script>
+let users={}, currentUser="", selectedBug="", logs=[], stats={};
+
+// Toast
+function showToast(msg,type="info"){
+  const cont=document.getElementById("toastContainer");
+  const toast=document.createElement("div");
+  toast.className="toast";
+  toast.textContent=msg;
+  toast.style.background=(type==="success")?"#4dff88":(type==="error")?"#ff4d4d":"#555";
+  cont.appendChild(toast);
+  setTimeout(()=>{toast.style.opacity="1";},10);
+  setTimeout(()=>{toast.style.opacity="0";setTimeout(()=>toast.remove(),500);},2500);
+}
+
+// Register
+function register(){
+  const u=document.getElementById("username").value.trim();
+  const p=document.getElementById("password").value.trim();
+  if(!u||!p){showToast("Isi username & password","error");return;}
+  if(users[u]){showToast("Username sudah ada","error");return;}
+  users[u]=p;
+  showToast("Register berhasil! Silakan login.","success");
+}
+
+// Login
+function login(){
+  const u=document.getElementById("username").value.trim();
+  const p=document.getElementById("password").value.trim();
+  if(users[u]===p){
+    currentUser=u;
+    document.getElementById("authBox").classList.add("hidden");
+    document.getElementById("menuBox").classList.remove("hidden");
+    document.getElementById("statsBox").classList.remove("hidden");
+    document.getElementById("logBox").classList.remove("hidden");
+    document.getElementById("themeBox").classList.remove("hidden");
+    loadLog();
+    showToast("Login berhasil!","success");
+  } else {
+    showToast("Login gagal!","error");
+  }
+}
+
+// Logout
+function logout(){
+  if(confirm("Yakin logout?")){
+    currentUser="";
+    document.getElementById("authBox").classList.remove("hidden");
+    document.getElementById("menuBox").classList.add("hidden");
+    document.getElementById("targetBox").classList.add("hidden");
+    document.getElementById("statsBox").classList.add("hidden");
+    document.getElementById("logBox").classList.add("hidden");
+    document.getElementById("themeBox").classList.add("hidden");
+  }
+}
+
+// Pilih BUG
+function chooseBug(b){
+  selectedBug=b;
+  document.getElementById("bugTitle").textContent="Kirim "+b;
+  document.getElementById("menuBox").classList.add("hidden");
+  document.getElementById("targetBox").classList.remove("hidden");
+}
+
+// Kembali
+function goBack(){
+  document.getElementById("targetBox").classList.add("hidden");
+  document.getElementById("menuBox").classList.remove("hidden");
+}
+
+// Input Nomor
+const numberInput=document.getElementById("targetNumber");
+const counter=document.getElementById("counter");
+const progressBar=document.getElementById("progressBar");
+
+numberInput.addEventListener("input",function(){
+  this.value=this.value.replace(/[^0-9]/g,"");
+  const len=this.value.length;
+  if(!this.value.startsWith("628")){
+    counter.textContent=len+" digit ❌ (harus diawali 628)";
+    counter.className="counter red";
+  } else if(len>=10&&len<=13){
+    counter.textContent=len+" digit ✔️";
+    counter.className="counter green";
+  } else {
+    counter.textContent=len+" digit ❌";
+    counter.className="counter red";
+  }
+  progressBar.style.width=(len/13*100)+"%";
+  progressBar.style.background=(len>=10&&len<=13&&this.value.startsWith("628"))?"#4dff88":"#ff4d4d";
+});
+
+// Kirim BUG
+function sendBug(){
+  const num=numberInput.value.trim();
+  if(!/^628[0-9]{7,10}$/.test(num)){
+    showToast("Nomor harus diawali 628 dan panjang 10–13 digit!","error");
+    return;
+  }
+  if(!confirm("Kirim "+selectedBug+" ke "+num+" ?")) return;
+
+  document.getElementById("loadingOverlay").classList.remove("hidden");
+  const delay=1000+Math.random()*2000;
+  setTimeout(()=>{
+    document.getElementById("loadingOverlay").classList.add("hidden");
+    document.getElementById("bugSound").play();
+    document.getElementById("sendBtn").classList.add("shake");
+    setTimeout(()=>document.getElementById("sendBtn").classList.remove("shake"),600);
+    addLog(selectedBug,num);
+    showToast(selectedBug+" berhasil dikirim ke "+num,"success");
+  },delay);
+}
+
+// Log & Statistik
+function addLog(bug,num){
+  logs.push({bug,num,time:new Date().toLocaleTimeString()});
+  if(!stats[bug]) stats[bug]=0;
+  stats[bug]++;
+  saveLog();
+  renderLog();
+  renderStats();
+}
+function renderLog(){
+  const filter=document.getElementById("filter").value;
+  const list=document.getElementById("logList");
+  list.innerHTML="";
+  logs.filter(l=>filter==="all"||l.bug===filter).forEach(l=>{
+    const div=document.createElement("div");
+    div.textContent=`${l.time} - ${l.bug} ke ${l.num}`;
+    list.appendChild(div);
+  });
+}
+function renderStats(){
+  document.getElementById("totalCount").textContent=logs.length;
+  const ul=document.getElementById("bugStats");
+  ul.innerHTML="";
+  for(const b in stats){
+    const li=document.createElement("li");
+    li.textContent=`${b}: ${stats[b]}`;
+    ul.appendChild(li);
+  }
+}
+function resetLog(){
+  logs=[]; stats={};
+  saveLog();
+  renderLog();
+  renderStats();
+  showToast("Riwayat direset","info");
+}
+function saveLog(){localStorage.setItem("logs",JSON.stringify(logs));localStorage.setItem("stats",JSON.stringify(stats));}
+function loadLog(){logs=JSON.parse(localStorage.getItem("logs")||"[]");stats=JSON.parse(localStorage.getItem("stats")||"{}");renderLog();renderStats();}
+
+// Tema
+function changeTheme(t){
+  document.body.className="theme-"+t;
+  showToast("Tema diganti ke "+t,"info");
+}
+</script>
+</body>
+</html>
